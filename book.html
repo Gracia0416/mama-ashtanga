@@ -25,16 +25,10 @@
 <section class="section">
   <div id="bookingStatus" class="container booking-status" role="status" aria-live="polite">Loading live class availability…</div>
 
-  <section class="container auth-card" aria-labelledby="authTitle">
-    <div id="signedOutPanel">
-      <h3 id="authTitle">Verify your email to book</h3>
-      <p class="notice">Browse classes freely. When you are ready, we’ll send a one-time code—no password needed.</p>
-      <div class="auth-row"><div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div><button id="sendOtp" class="btn btn-light" type="button">Send code</button></div>
-      <div id="otpPanel" hidden><div class="auth-row"><div class="field"><label for="authCode">One-time code</label><input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Enter your code"></div><button id="verifyOtp" class="btn" type="button">Verify code</button></div></div>
-    </div>
-    <div id="signedInPanel" hidden><p>Signed in as <strong id="signedInEmail"></strong></p><button id="signOut" class="text-button" type="button">Sign out</button></div>
-    <p id="authStatus" class="notice" role="status" aria-live="polite"></p>
-  </section>
+  <div class="container booking-account">
+    <div id="signedOutPanel"><span>Ready to reserve your mat?</span><button id="openAuth" class="text-button" type="button">Verify your email</button></div>
+    <div id="signedInPanel" hidden><span>Signed in as <strong id="signedInEmail"></strong></span><button id="signOut" class="text-button" type="button">Sign out</button></div>
+  </div>
 
   <div id="bookingExperience" class="container booking-layout-v2">
     <aside class="class-picker">
@@ -79,7 +73,7 @@
           <div id="preferredTimeField" class="field" hidden><label for="preferredTime">Preferred time</label><input id="preferredTime" type="time"></div>
           <fieldset class="field payment-field"><legend>How would you like to pay?</legend><label><input type="radio" name="paymentMethod" value="cash" checked> Cash</label><label><input type="radio" name="paymentMethod" value="duitnow_qr"> DuitNow QR</label></fieldset>
           <div class="field"><label for="note">Anything Wirni should know?</label><textarea id="note" placeholder="First timer, injury, experience level, etc."></textarea></div>
-          <button id="bookingSubmit" class="btn" type="submit" disabled>Sign in to confirm</button>
+          <button id="bookingSubmit" class="btn" type="submit">Confirm booking</button>
           <p class="notice">This records your booking. Payment is arranged separately by cash or DuitNow QR.</p>
         </form>
       </section>
@@ -89,6 +83,25 @@
   </div>
 
 </section>
+
+<dialog id="authDialog" class="auth-dialog" aria-labelledby="authTitle">
+  <div class="auth-modal">
+    <form method="dialog"><button class="auth-close" type="submit" aria-label="Close email verification">×</button></form>
+    <img class="auth-logo" src="assets/mama-ashtanga-logo.png?v=2" alt="">
+    <div class="kicker">One gentle step</div>
+    <h2 id="authTitle">Verify your email.</h2>
+    <p>We’ll send a one-time code so your booking stays connected to you. No password needed.</p>
+    <div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+    <button id="sendOtp" class="btn auth-primary" type="button">Send my code</button>
+    <div id="otpPanel" class="otp-panel" hidden>
+      <div class="auth-divider"><span>Check your inbox</span></div>
+      <div class="field"><label for="authCode">One-time code</label><input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Enter your code"></div>
+      <button id="verifyOtp" class="btn auth-primary" type="button">Verify and continue</button>
+    </div>
+    <p id="authStatus" class="notice auth-message" role="status" aria-live="polite"></p>
+    <form method="dialog"><button class="text-button auth-later" type="submit">Not now</button></form>
+  </div>
+</dialog>
 
 <footer class="footer"><div class="container footer-grid"><div class="logo-lockup"><img class="logo-mark" src="assets/mama-ashtanga-logo.png?v=2" alt=""><span class="brand">MAMA ASHTANGA<span>Yoga with Wirni</span></span></div><div><a href="tel:+60126243655">+60 12-624 3655</a><br><a href="mailto:wirni.lee@gmail.com">wirni.lee@gmail.com</a></div></div></footer>
 <script src="script.js"></script>

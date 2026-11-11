@@ -18,6 +18,8 @@ const partySize = document.getElementById('partySize');
 const preferredTimeField = document.getElementById('preferredTimeField');
 const preferredTime = document.getElementById('preferredTime');
 const bookingSubmit = document.getElementById('bookingSubmit');
+const authDialog = document.getElementById('authDialog');
+const openAuth = document.getElementById('openAuth');
 const signedOutPanel = document.getElementById('signedOutPanel');
 const signedInPanel = document.getElementById('signedInPanel');
 const signedInEmail = document.getElementById('signedInEmail');
@@ -74,7 +76,13 @@ function money(cents) {
 
 function showAuthStatus(message, error = false) {
   authStatus.textContent = message;
-  authStatus.className = `notice${error ? ' error' : ''}`;
+  authStatus.className = `notice auth-message${error ? ' error' : ''}`;
+}
+
+function openAuthDialog(message = '') {
+  if (!authDialog.open) authDialog.showModal();
+  if (message) showAuthStatus(message);
+  requestAnimationFrame(() => authEmail.focus());
 }
 
 function renderAuth(session) {
@@ -84,10 +92,19 @@ function renderAuth(session) {
   signedInPanel.hidden = !email;
   signedInEmail.textContent = email;
   bookingEmail.value = email;
-  bookingSubmit.disabled = !email;
-  bookingSubmit.textContent = email ? 'Confirm booking' : 'Sign in to confirm';
-  if (email) showAuthStatus('Email verified. You can confirm your booking.');
+  bookingSubmit.disabled = false;
+  bookingSubmit.textContent = 'Confirm booking';
+  if (email) {
+    showAuthStatus('Email verified. You can confirm your booking.');
+    if (authDialog.open) authDialog.close();
+  }
 }
+
+openAuth?.addEventListener('click', () => openAuthDialog());
+
+authDialog?.addEventListener('click', (event) => {
+  if (event.target === authDialog) authDialog.close();
+});
 
 async function initializeAuth() {
   showAuthStatus('Checking your sign-in…');
@@ -127,10 +144,18 @@ document.getElementById('verifyOtp')?.addEventListener('click', async () => {
   showAuthStatus('Verifying your code…');
   try {
     renderAuth(await window.MamaAuth.verifyOtp(email, code));
+    bookingSubmit.focus();
   } catch (error) {
     showAuthStatus(error.message, true);
   } finally {
     button.disabled = false;
+  }
+});
+
+bookingSubmit?.addEventListener('click', (event) => {
+  if (!authSession?.access_token || !authSession.user?.email) {
+    event.preventDefault();
+    openAuthDialog('Verify your email before confirming this booking.');
   }
 });
 
@@ -294,13 +319,14 @@ document.getElementById('nextMonth')?.addEventListener('click', () => {
 
 bookingForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (!selectedSession || !bookingForm.reportValidity()) return;
+  if (!selectedSession) return;
   authSession = await window.MamaAuth.getSession();
   if (!authSession?.access_token || !authSession.user?.email) {
     renderAuth(null);
-    showAuthStatus('Your sign-in expired. Request a new code before confirming.', true);
+    openAuthDialog('Your sign-in expired. Request a new code before confirming.');
     return;
   }
+  if (!bookingForm.reportValidity()) return;
   bookingSubmit.disabled = true;
   bookingSubmit.textContent = 'Confirming…';
   bookingStatus.className = 'container booking-status';

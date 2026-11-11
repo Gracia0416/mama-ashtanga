@@ -18,11 +18,13 @@ test.describe('student email OTP authentication', () => {
     await bookingPage.open();
     await bookingPage.selectFirstFriday();
 
-    await expect(bookingPage.submitButton).toBeDisabled();
+    await expect(bookingPage.submitButton).toBeEnabled();
     await bookingPage.requestOtp(STUDENTS.default.email);
+    await expect(bookingPage.authDialog).toBeVisible();
     await expect(page.getByText(`Code sent to ${STUDENTS.default.email}`)).toBeVisible();
     await bookingPage.verifyOtp(OTP_CODE);
 
+    await expect(bookingPage.authDialog).not.toBeVisible();
     await expect(bookingPage.signedInPanel).toContainText(STUDENTS.default.email);
     await expect(bookingPage.bookingEmail).toHaveValue(STUDENTS.default.email);
     await expect(bookingPage.submitButton).toBeEnabled();
@@ -46,7 +48,7 @@ test.describe('student email OTP authentication', () => {
     expect(calls.user).toBeGreaterThanOrEqual(2);
   });
 
-  test('student signs out and booking submission is locked again', async ({page}) => {
+  test('student signs out and is prompted to verify before booking again', async ({page}) => {
     const calls = await mockAuthApi(page, {email: STUDENTS.default.email});
     await seedAuthSession(page, STUDENTS.default.email);
     const bookingPage = new BookingPage(page);
@@ -56,7 +58,10 @@ test.describe('student email OTP authentication', () => {
 
     await expect(bookingPage.signedOutPanel).toBeVisible();
     await expect(bookingPage.bookingEmail).toHaveValue('');
-    await expect(bookingPage.submitButton).toBeDisabled();
+    await expect(bookingPage.submitButton).toBeEnabled();
+    await bookingPage.submitButton.click();
+    await expect(bookingPage.authDialog).toBeVisible();
+    await expect(page.getByText('Verify your email before confirming this booking.')).toBeVisible();
     expect(calls.logout).toBe(1);
     expect(await page.evaluate((key) => localStorage.getItem(key), AUTH_STORAGE_KEY)).toBeNull();
   });

@@ -76,7 +76,7 @@ The database accepts the cancellation only for a confirmed booking at least 24 h
 
 ## Current limitations before the email OTP release
 
-- Hosted staging and production must use a Magic Link email template containing `{{ .Token }}` so students receive a code rather than a link.
+- Hosted staging and production must use Confirm signup and Magic Link email templates containing `{{ .Token }}` so both new and returning students receive a code rather than a link.
 - Production requires custom SMTP and a successful real-inbox sign-in test before this branch can be released.
 - The customer must save the management link until email delivery exists.
 - CAPTCHA and endpoint rate limiting are not connected yet.

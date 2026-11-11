@@ -15,12 +15,12 @@ This PR verifies identity only. Linking `bookings.user_id`, account-scoped **My 
 For both staging and production:
 
 1. Enable the Email provider and allow email signups.
-2. Open **Authentication → Email Templates → Magic Link**.
-3. Use a template containing `{{ .Token }}` instead of only `{{ .ConfirmationURL }}`.
+2. Open **Authentication → Email Templates**.
+3. Update both **Confirm signup** (new students) and **Magic Link** (returning students) to contain `{{ .Token }}` instead of only `{{ .ConfirmationURL }}`.
 4. Keep the OTP expiry and resend interval within the agreed security policy.
 5. Configure custom SMTP before production release.
 
-The local Supabase equivalent is versioned in `supabase/templates/magic-link.html` and `supabase/config.toml`. Hosted templates are managed in the Supabase Dashboard and are not changed by a database migration.
+The local Supabase equivalents are versioned in `supabase/templates/confirmation.html`, `supabase/templates/magic-link.html` and `supabase/config.toml`. Hosted templates can be updated through the Dashboard or with an explicitly reviewed Supabase CLI config push; they are not changed by a database migration.
 
 ## Automated tests
 
@@ -37,7 +37,7 @@ The staging suite is read-only. It verifies that the local frontend is paired wi
 
 ## Manual staging sign-off
 
-Use a non-team test inbox after configuring the staging Magic Link template:
+Use a non-team test inbox after configuring both staging email templates:
 
 1. Open `http://localhost:8000/book.html` and select an available class.
 2. Request a code and confirm the inbox receives a numeric OTP.
