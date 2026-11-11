@@ -149,11 +149,18 @@ label{display:block;font-size:.84rem;font-weight:700;margin-bottom:7px}
 .field{margin-bottom:16px}
 textarea{min-height:110px;resize:vertical}
 .notice{font-size:.82rem;color:#73655b;margin-top:12px}
-.auth-card{padding:20px;margin:20px 0;border:1px solid var(--line);border-radius:18px;background:#fffdfa}
-.auth-card h3{font-size:1.2rem;margin-bottom:4px}
-.auth-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;margin-top:14px}
-.auth-row .field{margin:0}.auth-row .btn{white-space:nowrap}
-.auth-card .text-button{margin-top:8px}
+.booking-account{display:flex;justify-content:flex-end;margin:14px auto 20px;font-size:.84rem;color:#6f6157}
+.booking-account>div{display:flex;align-items:center;gap:10px}
+.auth-dialog{width:min(520px,calc(100% - 32px));max-height:calc(100vh - 32px);padding:0;border:0;border-radius:26px;background:transparent;color:var(--brown);box-shadow:0 28px 80px rgba(55,40,31,.28)}
+.auth-dialog::backdrop{background:rgba(57,45,37,.55);backdrop-filter:blur(5px)}
+.auth-modal{position:relative;padding:42px;background:linear-gradient(145deg,#fffdfa 0%,#f4eadc 100%);border:1px solid rgba(255,255,255,.65);text-align:center;overflow:auto}
+.auth-modal h2{font-size:2.35rem;margin:8px 0 12px}.auth-modal>p{max-width:390px;margin:0 auto 24px;color:#6d5e54;line-height:1.6}
+.auth-modal .field{text-align:left;margin-top:20px}.auth-modal input{text-align:center;font-size:1rem}
+.auth-logo{width:48px;height:64px;object-fit:contain;margin:0 auto 10px}.auth-primary{width:100%;margin-top:2px}
+.auth-close{position:absolute;top:16px;right:18px;width:38px;height:38px;border:0;background:transparent;color:#8a796d;font-size:1.7rem;cursor:pointer}
+.otp-panel{margin-top:24px}.auth-divider{display:flex;align-items:center;gap:12px;margin:20px 0 2px;color:#8a796d;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
+.auth-divider::before,.auth-divider::after{content:"";height:1px;flex:1;background:var(--line)}
+.auth-message{min-height:20px;margin:16px 0 0}.auth-message.error{color:#9b3f34}.auth-later{margin-top:12px}
 .map-card{
   min-height:420px;border-radius:28px;background:#e6dccf;position:relative;overflow:hidden;border:1px solid var(--line)
 }
@@ -195,7 +202,8 @@ textarea{min-height:110px;resize:vertical}
   .section{padding:72px 0}.story-photo{min-height:440px}
   .banner{padding:36px;align-items:flex-start;flex-direction:column}
   .slot{grid-template-columns:85px 1fr}.slot .btn{grid-column:1/-1}
-  .auth-row{grid-template-columns:1fr}.auth-row .btn{width:100%}
+  .booking-account{justify-content:center}.booking-account>div{flex-wrap:wrap;justify-content:center}
+  .auth-modal{padding:36px 24px 28px}.auth-modal h2{font-size:2rem}
 }
 
 .about-gallery{display:grid;grid-template-columns:1.35fr .9fr .9fr;gap:14px;margin-top:42px}

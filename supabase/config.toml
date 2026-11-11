@@ -19,8 +19,8 @@ api_url = "http://127.0.0.1"
 
 [auth]
 enabled = true
-site_url = "http://127.0.0.1:8000"
-additional_redirect_urls = ["https://127.0.0.1:8000"]
+site_url = "http://localhost:3000"
+additional_redirect_urls = []
 jwt_expiry = 3600
 enable_signup = true
 
@@ -32,6 +32,10 @@ enable_confirmations = true
 [auth.email.template.magic_link]
 subject = "Your Mama Ashtanga sign-in code"
 content_path = "./supabase/templates/magic-link.html"
+
+[auth.email.template.confirmation]
+subject = "Your Mama Ashtanga confirmation code"
+content_path = "./supabase/templates/confirmation.html"
 
 [functions.booking-api]
 verify_jwt = false

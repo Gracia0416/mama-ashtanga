@@ -6,10 +6,11 @@ class BookingPage {
     this.partySize = page.locator('#partySize');
     this.authEmail = page.locator('#authEmail');
     this.authCode = page.locator('#authCode');
+    this.authDialog = page.locator('#authDialog');
     this.bookingEmail = page.locator('#email');
     this.signedInPanel = page.locator('#signedInPanel');
     this.signedOutPanel = page.locator('#signedOutPanel');
-    this.submitButton = page.getByRole('button', {name: /Confirm booking|Sign in to confirm/});
+    this.submitButton = page.getByRole('button', {name: 'Confirm booking'});
   }
 
   async open() { await this.page.goto('/book.html'); }
@@ -27,13 +28,14 @@ class BookingPage {
   }
 
   async requestOtp(email) {
+    if (!await this.authDialog.isVisible()) await this.page.getByRole('button', {name: 'Verify your email'}).click();
     await this.authEmail.fill(email);
-    await this.page.getByRole('button', {name: 'Send code'}).click();
+    await this.page.getByRole('button', {name: 'Send my code'}).click();
   }
 
   async verifyOtp(code) {
     await this.authCode.fill(code);
-    await this.page.getByRole('button', {name: 'Verify code'}).click();
+    await this.page.getByRole('button', {name: 'Verify and continue'}).click();
   }
 
   async signOut() { await this.page.getByRole('button', {name: 'Sign out'}).click(); }
