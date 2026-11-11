@@ -1,4 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2'
+import { authenticateBookingRequest, BookingAuthError } from './auth.ts'
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -48,6 +49,7 @@ Deno.serve(async (request) => {
 
     if (request.method === 'POST' && url.pathname.endsWith('/bookings')) {
       const body = await request.json()
+      await authenticateBookingRequest(request, db.auth, body.email)
       const { data, error } = await db.rpc('create_guest_booking', {
         p_session_id: body.sessionId,
         p_contact_name: body.name,
@@ -115,7 +117,9 @@ Deno.serve(async (request) => {
       : typeof error === 'object' && error && 'message' in error
         ? String(error.message)
         : 'The booking request could not be completed'
-    const status = message.includes('24 hours') || message.includes('places remain') ? 409 : 400
+    const status = error instanceof BookingAuthError
+      ? error.status
+      : message.includes('24 hours') || message.includes('places remain') ? 409 : 400
     return json({ error: message }, status)
   }
 })

@@ -3,6 +3,8 @@ const {BookingPage} = require('./pages/booking-page');
 const {MyBookingsPage} = require('./pages/my-bookings-page');
 const {CONFIRMED_BOOKING, MANAGEMENT_TOKEN, STUDENTS, groupSession} = require('./fixtures/booking-data');
 const {json, mockBookingApi} = require('./support/mock-booking-api');
+const {ACCESS_TOKEN} = require('./fixtures/auth-data');
+const {mockAuthApi, seedAuthSession} = require('./support/mock-auth-api');
 
 test.describe('booking flow and confirmation', () => {
   test('student books two places, manages the booking and cancels', async ({page}) => {
@@ -11,10 +13,13 @@ test.describe('booking flow and confirmation', () => {
     const browserErrors = [];
     page.on('pageerror', (error) => browserErrors.push(error.message));
     page.on('dialog', (dialog) => dialog.accept());
+    await mockAuthApi(page, {email: STUDENTS.default.email});
+    await seedAuthSession(page, STUDENTS.default.email);
 
     await mockBookingApi(page, {
       '/sessions': ({route}) => json(route, {sessions: [groupSession()]}),
-      '/bookings': ({route, input}) => {
+      '/bookings': ({route, request, input}) => {
+        expect(request.headers().authorization).toBe(`Bearer ${ACCESS_TOKEN}`);
         submittedBooking = input;
         return json(route, {
           booking: currentBooking, managementToken: MANAGEMENT_TOKEN,
@@ -57,6 +62,8 @@ test.describe('booking flow and confirmation', () => {
   });
 
   test('student closes the site and reopens the latest booking in the same browser', async ({context, page}) => {
+    await mockAuthApi(context, {email: STUDENTS.returning.email});
+    await seedAuthSession(context, STUDENTS.returning.email);
     await mockBookingApi(context, {
       '/sessions': ({route}) => json(route, {sessions: [groupSession()]}),
       '/bookings': ({route}) => json(route, {

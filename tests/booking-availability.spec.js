@@ -2,10 +2,13 @@ const {test, expect} = require('@playwright/test');
 const {BookingPage} = require('./pages/booking-page');
 const {STUDENTS, groupSession} = require('./fixtures/booking-data');
 const {json, mockBookingApi} = require('./support/mock-booking-api');
+const {mockAuthApi, seedAuthSession} = require('./support/mock-auth-api');
 
 test.describe('booking availability rules', () => {
   test('a class that fills while booking refuses the extra booking', async ({page}) => {
     let remainingPlaces = 1;
+    await mockAuthApi(page, {email: STUDENTS.default.email});
+    await seedAuthSession(page, STUDENTS.default.email);
     await mockBookingApi(page, {
       '/sessions': ({route}) => json(route, {sessions: [groupSession({
         session_id: 'last-place-session',
@@ -32,6 +35,8 @@ test.describe('booking availability rules', () => {
   });
 
   test('website shows a duplicate-booking rejection returned by the API', async ({page}) => {
+    await mockAuthApi(page, {email: STUDENTS.returning.email});
+    await seedAuthSession(page, STUDENTS.returning.email);
     await mockBookingApi(page, {
       '/sessions': ({route}) => json(route, {sessions: [groupSession({booked_places: 1, remaining_places: 5})]}),
       '/bookings': ({route}) => json(route, {error: 'You already have an active booking for this class.'}, 409),

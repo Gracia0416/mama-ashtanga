@@ -39,6 +39,14 @@ npm run test:e2e
 
 Playwright starts the local website automatically and tests the complete two-person booking, confirmation, private management link and cancellation flow on mobile and desktop. API responses are mocked, so the tests do not write to staging or production.
 
+Run the separate read-only hosted staging check with:
+
+```sh
+npm run test:e2e:staging
+```
+
+It serves the frontend locally, verifies that localhost is paired only with the staging Supabase project, loads real staging availability, and checks that staging email Auth is enabled. It does not request an OTP or create a booking. In GitHub Actions it is available through **Run workflow** rather than on every PR, keeping external staging availability out of the required mocked test gate.
+
 The test framework is split by responsibility:
 
 ```text
@@ -46,6 +54,7 @@ tests/
 ├── booking-flow-and-confirmation.spec.js  Booking, confirmation and returning access
 ├── booking-availability.spec.js  Capacity and duplicate-booking responses
 ├── booking-cancellation.spec.js  Cancellation-policy scenarios
+├── student-authentication.spec.js  Email OTP, persistence and sign-out
 ├── fixtures/booking-data.js      Reusable students, sessions and booking data
 ├── pages/booking-page.js         Booking-page actions and locators
 ├── pages/my-bookings-page.js     Management-page actions and locators
@@ -73,6 +82,7 @@ The next version should store class sessions and bookings in a database. A pract
 See [the product backlog](docs/BACKLOG.md) for the proposed releases and open decisions, and [the database guide](docs/DATABASE.md) for a visual explanation of the schema, booking flow, and security model.
 
 The deployed development API is documented in [the booking API guide](docs/API.md).
+The email OTP environment, tests and release gate are documented in [the student authentication guide](docs/STUDENT-AUTH.md).
 The complete happy path, unhappy paths, API calls, and environment status are summarized in [the booking flow one-pager](docs/BOOKING-FLOW.md).
 
 Suggested data model:

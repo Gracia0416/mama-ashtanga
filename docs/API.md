@@ -29,6 +29,7 @@ The response contains public class information and remaining places. `booking_op
 ```http
 POST /bookings
 Content-Type: application/json
+Authorization: Bearer VERIFIED_STUDENT_ACCESS_TOKEN
 
 {
   "sessionId": "session UUID",
@@ -46,6 +47,8 @@ Content-Type: application/json
 For Monday private appointments, `preferredTime` is required in `HH:MM` format. It must be omitted for the fixed Friday group class.
 
 The API returns the booking reference, safe booking details, a private management token, and a prepared WhatsApp URL for Wirni. The website must preserve the management token in the management link. It must never place the token in analytics or logs.
+
+The Edge Function validates the access token with Supabase Auth and requires the submitted booking email to match the verified account email. Missing, invalid or expired sessions receive `401`; a different submitted email receives `403`. PR1 verifies identity but deliberately leaves `bookings.user_id` unchanged—linking new bookings to the stable account ID belongs to the next account-bookings PR.
 
 The database locks the session and checks capacity before inserting the booking. `requestId` protects against accidental double submission.
 
@@ -71,11 +74,12 @@ Content-Type: application/json
 
 The database accepts the cancellation only for a confirmed booking at least 24 hours before class. A successful cancellation changes the record's status and restores its places; it does not delete history.
 
-## Current limitations before public launch
+## Current limitations before the email OTP release
 
-- Email verification and confirmation delivery are not connected yet.
+- Hosted staging and production must use a Magic Link email template containing `{{ .Token }}` so students receive a code rather than a link.
+- Production requires custom SMTP and a successful real-inbox sign-in test before this branch can be released.
 - The customer must save the management link until email delivery exists.
 - CAPTCHA and endpoint rate limiting are not connected yet.
 - The CORS policy currently permits development requests from any origin.
 - Private pricing is not decided, so private bookings create no payment row.
-- The website is connected to this development API. A separate production project is still required before accepting real customer bookings.
+- PR1 does not yet provide account-scoped booking history across devices; that is the next PR.

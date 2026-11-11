@@ -5,6 +5,7 @@ on:
     branches: [main]
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -35,6 +36,17 @@ jobs:
       - name: Install Playwright Chrome
         run: npx playwright install --with-deps chrome
 
+      - name: Set up Deno
+        uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+
+      - name: Test booking API authentication
+        run: deno test tests/booking-api-auth.test.ts
+
+      - name: Check Supabase Edge Function
+        run: deno check --node-modules-dir=auto supabase/functions/booking-api/index.ts
+
       - name: Run Playwright tests
         run: npm run test:e2e
 
@@ -48,3 +60,28 @@ jobs:
             test-results/
           if-no-files-found: ignore
           retention-days: 7
+
+  staging-smoke:
+    name: Read-only staging smoke test
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Node packages
+        run: npm ci
+
+      - name: Install Playwright Chrome
+        run: npx playwright install --with-deps chrome
+
+      - name: Verify staging environment
+        run: npm run test:e2e:staging

@@ -25,6 +25,17 @@
 <section class="section">
   <div id="bookingStatus" class="container booking-status" role="status" aria-live="polite">Loading live class availability…</div>
 
+  <section class="container auth-card" aria-labelledby="authTitle">
+    <div id="signedOutPanel">
+      <h3 id="authTitle">Verify your email to book</h3>
+      <p class="notice">Browse classes freely. When you are ready, we’ll send a one-time code—no password needed.</p>
+      <div class="auth-row"><div class="field"><label for="authEmail">Email address</label><input id="authEmail" type="email" autocomplete="email" required placeholder="you@example.com"></div><button id="sendOtp" class="btn btn-light" type="button">Send code</button></div>
+      <div id="otpPanel" hidden><div class="auth-row"><div class="field"><label for="authCode">One-time code</label><input id="authCode" inputmode="numeric" autocomplete="one-time-code" maxlength="8" placeholder="Enter your code"></div><button id="verifyOtp" class="btn" type="button">Verify code</button></div></div>
+    </div>
+    <div id="signedInPanel" hidden><p>Signed in as <strong id="signedInEmail"></strong></p><button id="signOut" class="text-button" type="button">Sign out</button></div>
+    <p id="authStatus" class="notice" role="status" aria-live="polite"></p>
+  </section>
+
   <div id="bookingExperience" class="container booking-layout-v2">
     <aside class="class-picker">
       <div class="booking-step"><span class="step-dot done">1</span><div><div class="kicker">Choose a class</div></div></div>
@@ -62,13 +73,13 @@
         <h2 style="font-size:2.2rem;margin-top:8px">Reserve your mat.</h2>
         <form id="bookingForm">
           <div class="field"><label for="name">Your name</label><input id="name" required placeholder="Your name"></div>
-          <div class="field"><label for="email">Email address</label><input id="email" type="email" autocomplete="email" required placeholder="you@example.com"></div>
+          <div class="field"><label for="email">Verified email address</label><input id="email" type="email" autocomplete="email" required readonly placeholder="Sign in above"></div>
           <div class="field"><label for="phone">Phone number</label><input id="phone" type="tel" autocomplete="tel" required placeholder="+60..."></div>
           <div class="field"><label for="partySize">Number of people</label><select id="partySize" required></select></div>
           <div id="preferredTimeField" class="field" hidden><label for="preferredTime">Preferred time</label><input id="preferredTime" type="time"></div>
           <fieldset class="field payment-field"><legend>How would you like to pay?</legend><label><input type="radio" name="paymentMethod" value="cash" checked> Cash</label><label><input type="radio" name="paymentMethod" value="duitnow_qr"> DuitNow QR</label></fieldset>
           <div class="field"><label for="note">Anything Wirni should know?</label><textarea id="note" placeholder="First timer, injury, experience level, etc."></textarea></div>
-          <button id="bookingSubmit" class="btn" type="submit">Confirm booking</button>
+          <button id="bookingSubmit" class="btn" type="submit" disabled>Sign in to confirm</button>
           <p class="notice">This records your booking. Payment is arranged separately by cash or DuitNow QR.</p>
         </form>
       </section>
@@ -81,5 +92,7 @@
 
 <footer class="footer"><div class="container footer-grid"><div class="logo-lockup"><img class="logo-mark" src="assets/mama-ashtanga-logo.png?v=2" alt=""><span class="brand">MAMA ASHTANGA<span>Yoga with Wirni</span></span></div><div><a href="tel:+60126243655">+60 12-624 3655</a><br><a href="mailto:wirni.lee@gmail.com">wirni.lee@gmail.com</a></div></div></footer>
 <script src="script.js"></script>
+<script src="auth-config.js"></script>
+<script src="auth.js"></script>
 <script src="booking.js"></script>
 </body></html>
