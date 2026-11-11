@@ -149,6 +149,11 @@ label{display:block;font-size:.84rem;font-weight:700;margin-bottom:7px}
 .field{margin-bottom:16px}
 textarea{min-height:110px;resize:vertical}
 .notice{font-size:.82rem;color:#73655b;margin-top:12px}
+.auth-card{padding:20px;margin:20px 0;border:1px solid var(--line);border-radius:18px;background:#fffdfa}
+.auth-card h3{font-size:1.2rem;margin-bottom:4px}
+.auth-row{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;margin-top:14px}
+.auth-row .field{margin:0}.auth-row .btn{white-space:nowrap}
+.auth-card .text-button{margin-top:8px}
 .map-card{
   min-height:420px;border-radius:28px;background:#e6dccf;position:relative;overflow:hidden;border:1px solid var(--line)
 }
@@ -190,6 +195,7 @@ textarea{min-height:110px;resize:vertical}
   .section{padding:72px 0}.story-photo{min-height:440px}
   .banner{padding:36px;align-items:flex-start;flex-direction:column}
   .slot{grid-template-columns:85px 1fr}.slot .btn{grid-column:1/-1}
+  .auth-row{grid-template-columns:1fr}.auth-row .btn{width:100%}
 }
 
 .about-gallery{display:grid;grid-template-columns:1.35fr .9fr .9fr;gap:14px;margin-top:42px}
