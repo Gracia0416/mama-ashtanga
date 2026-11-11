@@ -20,6 +20,7 @@ const preferredTime = document.getElementById('preferredTime');
 const bookingSubmit = document.getElementById('bookingSubmit');
 const authDialog = document.getElementById('authDialog');
 const openAuth = document.getElementById('openAuth');
+const authFormGate = document.getElementById('authFormGate');
 const signedOutPanel = document.getElementById('signedOutPanel');
 const signedInPanel = document.getElementById('signedInPanel');
 const signedInEmail = document.getElementById('signedInEmail');
@@ -88,19 +89,24 @@ function openAuthDialog(message = '') {
 function renderAuth(session) {
   authSession = session;
   const email = session?.user?.email || '';
+  const dialogWasOpen = authDialog.open;
   signedOutPanel.hidden = Boolean(email);
   signedInPanel.hidden = !email;
   signedInEmail.textContent = email;
   bookingEmail.value = email;
+  bookingForm.toggleAttribute('inert', !email);
+  authFormGate.hidden = Boolean(email);
   bookingSubmit.disabled = false;
   bookingSubmit.textContent = 'Confirm booking';
   if (email) {
     showAuthStatus('Email verified. You can confirm your booking.');
     if (authDialog.open) authDialog.close();
+    if (dialogWasOpen) requestAnimationFrame(() => document.getElementById('name').focus());
   }
 }
 
 openAuth?.addEventListener('click', () => openAuthDialog());
+authFormGate?.addEventListener('click', () => openAuthDialog('Verify your email to complete your booking details.'));
 
 authDialog?.addEventListener('click', (event) => {
   if (event.target === authDialog) authDialog.close();
@@ -144,7 +150,6 @@ document.getElementById('verifyOtp')?.addEventListener('click', async () => {
   showAuthStatus('Verifying your code…');
   try {
     renderAuth(await window.MamaAuth.verifyOtp(email, code));
-    bookingSubmit.focus();
   } catch (error) {
     showAuthStatus(error.message, true);
   } finally {

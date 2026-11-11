@@ -65,17 +65,22 @@
       <section id="detailsPanel" class="form-panel hidden-until-date">
         <div class="booking-step"><span id="step3" class="step-dot">3</span><div><div class="kicker">Your details</div></div></div>
         <h2 style="font-size:2.2rem;margin-top:8px">Reserve your mat.</h2>
-        <form id="bookingForm">
-          <div class="field"><label for="name">Your name</label><input id="name" required placeholder="Your name"></div>
-          <div class="field"><label for="email">Verified email address</label><input id="email" type="email" autocomplete="email" required readonly placeholder="Sign in above"></div>
-          <div class="field"><label for="phone">Phone number</label><input id="phone" type="tel" autocomplete="tel" required placeholder="+60..."></div>
-          <div class="field"><label for="partySize">Number of people</label><select id="partySize" required></select></div>
-          <div id="preferredTimeField" class="field" hidden><label for="preferredTime">Preferred time</label><input id="preferredTime" type="time"></div>
-          <fieldset class="field payment-field"><legend>How would you like to pay?</legend><label><input type="radio" name="paymentMethod" value="cash" checked> Cash</label><label><input type="radio" name="paymentMethod" value="duitnow_qr"> DuitNow QR</label></fieldset>
-          <div class="field"><label for="note">Anything Wirni should know?</label><textarea id="note" placeholder="First timer, injury, experience level, etc."></textarea></div>
-          <button id="bookingSubmit" class="btn" type="submit">Confirm booking</button>
-          <p class="notice">This records your booking. Payment is arranged separately by cash or DuitNow QR.</p>
-        </form>
+        <div class="booking-form-shell">
+          <form id="bookingForm">
+            <div class="field"><label for="name">Your name</label><input id="name" required placeholder="Your name"></div>
+            <div class="field"><label for="email">Verified email address</label><input id="email" type="email" autocomplete="email" required readonly placeholder="Verified after sign-in"></div>
+            <div class="field"><label for="phone">Phone number</label><input id="phone" type="tel" autocomplete="tel" required placeholder="+60..."></div>
+            <div class="field"><label for="partySize">Number of people</label><select id="partySize" required></select></div>
+            <div id="preferredTimeField" class="field" hidden><label for="preferredTime">Preferred time</label><input id="preferredTime" type="time"></div>
+            <fieldset class="field payment-field"><legend>How would you like to pay?</legend><label><input type="radio" name="paymentMethod" value="cash" checked> Cash</label><label><input type="radio" name="paymentMethod" value="duitnow_qr"> DuitNow QR</label></fieldset>
+            <div class="field"><label for="note">Anything Wirni should know?</label><textarea id="note" placeholder="First timer, injury, experience level, etc."></textarea></div>
+            <button id="bookingSubmit" class="btn" type="submit">Confirm booking</button>
+            <p class="notice">This records your booking. Payment is arranged separately by cash or DuitNow QR.</p>
+          </form>
+          <button id="authFormGate" class="auth-form-gate" type="button" aria-label="Verify your email to complete your booking details">
+            <span>Verify your email to continue</span>
+          </button>
+        </div>
       </section>
 
       <section id="confirmationPanel" class="form-panel confirmation-panel" hidden aria-live="polite"></section>
@@ -99,7 +104,7 @@
       <button id="verifyOtp" class="btn auth-primary" type="button">Verify and continue</button>
     </div>
     <p id="authStatus" class="notice auth-message" role="status" aria-live="polite"></p>
-    <form method="dialog"><button class="text-button auth-later" type="submit">Not now</button></form>
+    <form method="dialog"><button class="text-button auth-later" type="submit">Continue browsing</button></form>
   </div>
 </dialog>
 

@@ -7,6 +7,7 @@ class BookingPage {
     this.authEmail = page.locator('#authEmail');
     this.authCode = page.locator('#authCode');
     this.authDialog = page.locator('#authDialog');
+    this.formGate = page.locator('#authFormGate');
     this.bookingEmail = page.locator('#email');
     this.signedInPanel = page.locator('#signedInPanel');
     this.signedOutPanel = page.locator('#signedOutPanel');
@@ -31,6 +32,10 @@ class BookingPage {
     if (!await this.authDialog.isVisible()) await this.page.getByRole('button', {name: 'Verify your email'}).click();
     await this.authEmail.fill(email);
     await this.page.getByRole('button', {name: 'Send my code'}).click();
+  }
+
+  async openVerificationFromName() {
+    await this.formGate.click({position: {x: 40, y: 40}});
   }
 
   async verifyOtp(code) {
