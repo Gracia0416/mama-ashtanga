@@ -161,6 +161,12 @@ textarea{min-height:110px;resize:vertical}
 .otp-panel{margin-top:24px}.auth-divider{display:flex;align-items:center;gap:12px;margin:20px 0 2px;color:#8a796d;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase}
 .auth-divider::before,.auth-divider::after{content:"";height:1px;flex:1;background:var(--line)}
 .auth-message{min-height:20px;margin:16px 0 0}.auth-message.error{color:#9b3f34}.auth-later{margin-top:12px}
+.booking-form-shell{position:relative}
+.booking-form-shell form[inert]{opacity:.58;filter:saturate(.7);user-select:none}
+.auth-form-gate{position:absolute;inset:0;z-index:2;width:100%;border:0;border-radius:18px;background:rgba(255,253,250,.08);cursor:pointer;color:var(--brown);font:inherit}
+.auth-form-gate span{position:absolute;top:-28px;left:50%;transform:translateX(-50%);display:inline-flex;white-space:nowrap;padding:9px 15px;border:1px solid var(--line);border-radius:999px;background:#fffdfa;box-shadow:0 8px 24px rgba(74,59,49,.12);font-size:.78rem;font-weight:700}
+.auth-form-gate:hover span,.auth-form-gate:focus-visible span{border-color:var(--clay);box-shadow:0 8px 28px rgba(166,109,75,.2)}
+.auth-form-gate:focus-visible{outline:2px solid var(--clay);outline-offset:5px}
 .map-card{
   min-height:420px;border-radius:28px;background:#e6dccf;position:relative;overflow:hidden;border:1px solid var(--line)
 }

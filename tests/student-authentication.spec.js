@@ -19,17 +19,36 @@ test.describe('student email OTP authentication', () => {
     await bookingPage.selectFirstFriday();
 
     await expect(bookingPage.submitButton).toBeEnabled();
-    await bookingPage.requestOtp(STUDENTS.default.email);
+    await expect(page.locator('#bookingForm')).toHaveAttribute('inert', '');
+    await bookingPage.openVerificationFromName();
     await expect(bookingPage.authDialog).toBeVisible();
+    await bookingPage.requestOtp(STUDENTS.default.email);
     await expect(page.getByText(`Code sent to ${STUDENTS.default.email}`)).toBeVisible();
     await bookingPage.verifyOtp(OTP_CODE);
 
     await expect(bookingPage.authDialog).not.toBeVisible();
+    await expect(page.locator('#bookingForm')).not.toHaveAttribute('inert', '');
+    await expect(page.locator('#name')).toBeFocused();
     await expect(bookingPage.signedInPanel).toContainText(STUDENTS.default.email);
     await expect(bookingPage.bookingEmail).toHaveValue(STUDENTS.default.email);
     await expect(bookingPage.submitButton).toBeEnabled();
     expect(calls.otp).toEqual([{email: STUDENTS.default.email, create_user: true}]);
     expect(calls.verify[0]).toMatchObject({email: STUDENTS.default.email, token: OTP_CODE, type: 'email'});
+  });
+
+  test('student can dismiss verification and keep the selected class', async ({page}) => {
+    await mockAuthApi(page, {email: STUDENTS.default.email});
+    const bookingPage = new BookingPage(page);
+    await bookingPage.open();
+    await bookingPage.selectFirstFriday();
+
+    await bookingPage.openVerificationFromName();
+    await page.getByRole('button', {name: 'Continue browsing'}).click();
+
+    await expect(bookingPage.authDialog).not.toBeVisible();
+    await expect(page.locator('#selectedSession')).toContainText('Friday');
+    await expect(bookingPage.formGate).toBeVisible();
+    await expect(page.locator('#bookingForm')).toHaveAttribute('inert', '');
   });
 
   test('signed-in session and verified email remain after reload', async ({page}) => {
@@ -59,9 +78,9 @@ test.describe('student email OTP authentication', () => {
     await expect(bookingPage.signedOutPanel).toBeVisible();
     await expect(bookingPage.bookingEmail).toHaveValue('');
     await expect(bookingPage.submitButton).toBeEnabled();
-    await bookingPage.submitButton.click();
+    await bookingPage.formGate.click();
     await expect(bookingPage.authDialog).toBeVisible();
-    await expect(page.getByText('Verify your email before confirming this booking.')).toBeVisible();
+    await expect(page.getByText('Verify your email to complete your booking details.')).toBeVisible();
     expect(calls.logout).toBe(1);
     expect(await page.evaluate((key) => localStorage.getItem(key), AUTH_STORAGE_KEY)).toBeNull();
   });
