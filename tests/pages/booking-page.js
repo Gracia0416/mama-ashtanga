@@ -43,7 +43,11 @@ class BookingPage {
     await this.page.getByRole('button', {name: 'Verify and continue'}).click();
   }
 
-  async signOut() { await this.page.getByRole('button', {name: 'Sign out'}).click(); }
+  async signOut() {
+    const button = this.page.getByRole('button', {name: 'Sign out'});
+    if (!await button.isVisible()) await this.page.getByRole('button', {name: 'Open navigation menu'}).click();
+    await button.click();
+  }
 
   async submit() { await this.page.getByRole('button', {name: 'Confirm booking'}).click(); }
 

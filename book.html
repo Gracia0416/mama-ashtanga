@@ -10,7 +10,13 @@
   <div class="container nav">
     <a class="logo-lockup" href="index.html"><img class="logo-mark" src="assets/mama-ashtanga-logo.png?v=2" alt="Mama Ashtanga logo"><span class="brand">MAMA ASHTANGA<span>Yoga with Wirni</span></span></a>
     <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="primary-navigation" aria-label="Open navigation menu"><span></span><span></span><span></span></button>
-    <nav class="nav-links" id="primary-navigation"><a href="about.html">About</a><a href="location.html">Location</a><a href="my-bookings.html">My booking</a><a href="book.html" class="nav-btn">Book a class</a></nav>
+    <nav class="nav-links" id="primary-navigation">
+      <a href="about.html">About</a><a href="location.html">Location</a><a href="my-bookings.html">My booking</a><a href="book.html" class="nav-btn">Book a class</a>
+      <div id="signedInPanel" class="header-account" hidden>
+        <span id="signedInEmail" class="header-account-email"></span>
+        <button id="signOut" class="header-signout" type="button">Sign out</button>
+      </div>
+    </nav>
   </div>
 </header>
 
@@ -25,9 +31,8 @@
 <section class="section">
   <div id="bookingStatus" class="container booking-status" role="status" aria-live="polite">Loading live class availability…</div>
 
-  <div class="container booking-account">
+  <div id="bookingAccount" class="container booking-account">
     <div id="signedOutPanel"><span>Ready to reserve your mat?</span><button id="openAuth" class="text-button" type="button">Verify your email</button></div>
-    <div id="signedInPanel" hidden><span>Signed in as <strong id="signedInEmail"></strong></span><button id="signOut" class="text-button" type="button">Sign out</button></div>
   </div>
 
   <div id="bookingExperience" class="container booking-layout-v2">

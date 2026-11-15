@@ -21,6 +21,7 @@ const bookingSubmit = document.getElementById('bookingSubmit');
 const authDialog = document.getElementById('authDialog');
 const openAuth = document.getElementById('openAuth');
 const authFormGate = document.getElementById('authFormGate');
+const bookingAccount = document.getElementById('bookingAccount');
 const signedOutPanel = document.getElementById('signedOutPanel');
 const signedInPanel = document.getElementById('signedInPanel');
 const signedInEmail = document.getElementById('signedInEmail');
@@ -92,7 +93,9 @@ function renderAuth(session) {
   const dialogWasOpen = authDialog.open;
   signedOutPanel.hidden = Boolean(email);
   signedInPanel.hidden = !email;
+  bookingAccount.hidden = Boolean(email);
   signedInEmail.textContent = email;
+  signedInEmail.title = email;
   bookingEmail.value = email;
   bookingForm.toggleAttribute('inert', !email);
   authFormGate.hidden = Boolean(email);
