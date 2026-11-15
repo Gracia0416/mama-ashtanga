@@ -30,6 +30,8 @@ test.describe('student email OTP authentication', () => {
     await expect(page.locator('#bookingForm')).not.toHaveAttribute('inert', '');
     await expect(page.locator('#name')).toBeFocused();
     await expect(bookingPage.signedInPanel).toContainText(STUDENTS.default.email);
+    if ((page.viewportSize()?.width || 0) <= 820) await page.getByRole('button', {name: 'Open navigation menu'}).click();
+    await expect(page.getByRole('button', {name: 'Sign out'})).toBeVisible();
     await expect(bookingPage.bookingEmail).toHaveValue(STUDENTS.default.email);
     await expect(bookingPage.submitButton).toBeEnabled();
     expect(calls.otp).toEqual([{email: STUDENTS.default.email, create_user: true}]);

@@ -151,6 +151,10 @@ textarea{min-height:110px;resize:vertical}
 .notice{font-size:.82rem;color:#73655b;margin-top:12px}
 .booking-account{display:flex;justify-content:flex-end;margin:14px auto 20px;font-size:.84rem;color:#6f6157}
 .booking-account>div{display:flex;align-items:center;gap:10px}
+.header-account{display:flex;align-items:center;gap:9px;padding-left:4px}
+.header-account-email{max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.76rem;color:#6f6157}
+.header-signout{min-height:42px;padding:9px 15px;border:1px solid #cdbba9;border-radius:999px;background:#fffdfa;color:var(--brown);font-family:inherit;font-size:.78rem;font-weight:700;line-height:1;cursor:pointer;white-space:nowrap}
+.header-signout:hover,.header-signout:focus-visible{border-color:var(--clay);background:#f2e7d8}
 .auth-dialog{width:min(520px,calc(100% - 32px));max-height:calc(100vh - 32px);padding:0;border:0;border-radius:26px;background:transparent;color:var(--brown);box-shadow:0 28px 80px rgba(55,40,31,.28)}
 .auth-dialog::backdrop{background:rgba(57,45,37,.55);backdrop-filter:blur(5px)}
 .auth-modal{position:relative;padding:42px;background:linear-gradient(145deg,#fffdfa 0%,#f4eadc 100%);border:1px solid rgba(255,255,255,.65);text-align:center;overflow:auto}
@@ -203,6 +207,9 @@ textarea{min-height:110px;resize:vertical}
   .nav-links.is-open{display:flex}
   .nav-links a{padding:10px 4px}
   .nav-links .nav-btn{padding:12px 20px;text-align:center}
+  .header-account{margin-top:6px;padding:14px 4px 0;border-top:1px solid var(--line);justify-content:space-between}
+  .header-account-email{max-width:min(65vw,260px);font-size:.84rem}
+  .header-signout{min-height:44px;padding:10px 18px}
   .hero{grid-template-columns:1fr}.hero-copy{padding:72px 24px}.hero-photo{min-height:460px}
   .cards,.schedule,.qualifications,.booking-layout,.story-grid{grid-template-columns:1fr}
   .section{padding:72px 0}.story-photo{min-height:440px}
