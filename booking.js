@@ -20,7 +20,7 @@ const preferredTime = document.getElementById('preferredTime');
 const bookingSubmit = document.getElementById('bookingSubmit');
 
 let sessions = [];
-let selectedType = null;
+let selectedClass = null;
 let selectedSession = null;
 let viewDate = new Date();
 viewDate.setDate(1);
@@ -42,6 +42,12 @@ function malaysiaDateParts(value) {
 function dateKey(value) {
   const {year, month, day} = malaysiaDateParts(value);
   return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function matchesClass(session, button) {
+  if (session.class_type_slug !== button.dataset.type) return false;
+  const {year, month, day} = malaysiaDateParts(session.starts_at);
+  return new Date(Date.UTC(year, month - 1, day)).getUTCDay() === Number(button.dataset.day);
 }
 
 function prettyDate(value) {
@@ -80,7 +86,7 @@ async function loadSessions() {
     const from = new Date().toISOString();
     const to = new Date(Date.now() + 90 * 86400000).toISOString();
     const body = await api(`/sessions?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
-    sessions = body.sessions || [];
+    sessions = (body.sessions || []).filter((session) => classButtons.some((button) => matchesClass(session, button)));
     if (selectedSession) {
       const refreshedSession = sessions.find((session) => session.session_id === selectedSession.session_id);
       const requestedPlaces = Number(partySize.value || 1);
@@ -92,12 +98,12 @@ async function loadSessions() {
         selectedSession = refreshedSession;
       }
     }
-    if (selectedType) renderCalendar();
+    if (selectedClass) renderCalendar();
     bookingStatus.textContent = sessions.length
       ? 'Live availability is ready. Choose a class to begin.'
       : 'There are no upcoming sessions yet. Please check again soon.';
     bookingStatus.classList.add('success');
-    classButtons.forEach((button) => { button.disabled = !sessions.some((session) => session.class_type_slug === button.dataset.type); });
+    classButtons.forEach((button) => { button.disabled = !sessions.some((session) => matchesClass(session, button)); });
   } catch (error) {
     bookingStatus.innerHTML = `${escapeHtml(error.message)} <button class="text-button" type="button" id="retrySessions">Try again</button>`;
     bookingStatus.classList.add('error');
@@ -109,13 +115,13 @@ classButtons.forEach((button) => {
   button.addEventListener('click', () => {
     classButtons.forEach((item) => item.classList.remove('active'));
     button.classList.add('active');
-    selectedType = button.dataset.type;
+    selectedClass = button;
     selectedSession = null;
     calendarPanel.classList.remove('booking-muted');
     detailsPanel.className = 'form-panel hidden-until-date';
     selectedSessionPanel.classList.remove('show');
     confirmationPanel.hidden = true;
-    const firstSession = sessions.find((session) => session.class_type_slug === selectedType);
+    const firstSession = sessions.find((session) => matchesClass(session, selectedClass));
     if (firstSession) {
       const parts = malaysiaDateParts(firstSession.starts_at);
       viewDate = new Date(parts.year, parts.month - 1, 1);
@@ -126,7 +132,7 @@ classButtons.forEach((button) => {
 });
 
 function renderCalendar() {
-  if (!selectedType) return;
+  if (!selectedClass) return;
   calendarGrid.innerHTML = '';
   calendarTitle.textContent = new Intl.DateTimeFormat('en-MY', {month: 'long', year: 'numeric'}).format(viewDate);
   const year = viewDate.getFullYear();
@@ -134,9 +140,10 @@ function renderCalendar() {
   const firstDay = new Date(year, month, 1).getDay();
   const daysInMonth = new Date(year, month + 1, 0).getDate();
   const monthSessions = new Map(sessions
+    .filter((session) => matchesClass(session, selectedClass))
     .filter((session) => {
       const parts = malaysiaDateParts(session.starts_at);
-      return session.class_type_slug === selectedType && parts.year === year && parts.month === month + 1;
+      return parts.year === year && parts.month === month + 1;
     })
     .map((session) => [dateKey(session.starts_at), session]));
 

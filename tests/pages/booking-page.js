@@ -8,8 +8,8 @@ class BookingPage {
 
   async open() { await this.page.goto('/book.html'); }
 
-  async selectFirstFriday() {
-    await this.page.getByRole('button', {name: /Friday/}).click();
+  async selectFirstTuesday() {
+    await this.page.getByRole('button', {name: /Tuesday/}).click();
     await this.availableDate.click();
   }
 
@@ -23,9 +23,9 @@ class BookingPage {
 
   async submit() { await this.page.getByRole('button', {name: 'Confirm booking'}).click(); }
 
-  async bookFirstFriday(student, options) {
+  async bookFirstTuesday(student, options) {
     await this.open();
-    await this.selectFirstFriday();
+    await this.selectFirstTuesday();
     await this.completeForm(student, options);
     await this.submit();
   }

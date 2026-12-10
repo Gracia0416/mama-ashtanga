@@ -2,7 +2,7 @@ const MANAGEMENT_TOKEN = 'a'.repeat(64);
 
 const CONFIRMED_BOOKING = {
   booking_reference: 'MA-TEST123', class_type_name: 'Group Yoga', booking_mode: 'fixed_time',
-  starts_at: '2027-01-08T10:00:00Z', ends_at: '2027-01-08T11:00:00Z',
+  starts_at: '2027-01-05T02:30:00Z', ends_at: '2027-01-05T03:30:00Z',
   location: 'Casa Idaman, USJ 5', party_size: 2, total_amount_cents: 8000,
   booking_status: 'confirmed', payment_method: 'duitnow_qr', payment_status: 'unpaid', can_cancel: true,
 };

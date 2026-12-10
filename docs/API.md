@@ -43,7 +43,7 @@ Content-Type: application/json
 }
 ```
 
-For Monday private appointments, `preferredTime` is required in `HH:MM` format. It must be omitted for the fixed Friday group class.
+Omit `preferredTime` for the fixed-time Tuesday and Thursday group classes. Appointment-request sessions require it in `HH:MM` format.
 
 The API returns the booking reference, safe booking details, a private management token, and a prepared WhatsApp URL for Wirni. The website must preserve the management token in the management link. It must never place the token in analytics or logs.
 

@@ -33,7 +33,7 @@ test.describe('booking flow and confirmation', () => {
     });
 
     const bookingPage = new BookingPage(page);
-    await bookingPage.bookFirstFriday(STUDENTS.default, {partySize: '2', paymentMethod: 'duitnow_qr'});
+    await bookingPage.bookFirstTuesday(STUDENTS.default, {partySize: '2', paymentMethod: 'duitnow_qr'});
     await expect(bookingPage.confirmationHeading).toBeVisible();
     await expect(page.getByText('MA-TEST123')).toBeVisible();
     expect(submittedBooking.partySize).toBe(2);
@@ -42,7 +42,7 @@ test.describe('booking flow and confirmation', () => {
     await bookingPage.openConfirmedBooking();
     const managementPage = new MyBookingsPage(page);
     await expect(page.getByText('MA-TEST123')).toBeVisible();
-    await expect(page.getByText('6:00 PM')).toBeVisible();
+    await expect(page.getByText('10:30 AM')).toBeVisible();
     await expect(page.getByText('DuitNow QR')).toBeVisible();
     await expect(page.getByText('Unpaid')).toBeVisible();
     await expect(page.getByText('Eligible', {exact: false})).toBeVisible();
@@ -70,7 +70,7 @@ test.describe('booking flow and confirmation', () => {
     });
 
     const bookingPage = new BookingPage(page);
-    await bookingPage.bookFirstFriday(STUDENTS.returning);
+    await bookingPage.bookFirstTuesday(STUDENTS.returning);
     await expect(page.getByText('MA-TEST123')).toBeVisible();
 
     await page.close();
