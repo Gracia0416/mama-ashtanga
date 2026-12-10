@@ -87,7 +87,7 @@ Do not put database service keys or other secrets in `script.js`. Local `.env` f
 
 The initial Supabase schema is versioned in `supabase/migrations`. It exposes only privacy-safe class availability to browser clients. Booking creation, email confirmation, and cancellation mutations are reserved for protected server endpoints so customer data and business rules cannot be bypassed from the browser.
 
-The current defaults are RM40 per person and six places for group classes, with up to six people per group booking. Private classes have two places; their price remains unset until the pricing model is confirmed. Email verification and automatic confirmation delivery remain follow-up work.
+Group classes run Tuesday from 10:30 AM to 11:30 AM and Thursday from 7:00 PM to 8:00 PM Malaysia time. Each class costs RM40 per person and has six places. The schedule migration seeds twelve weeks and closes previously offered times to new bookings. Email verification and automatic confirmation delivery remain follow-up work.
 
 ## Publish
 
