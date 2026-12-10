@@ -16,7 +16,7 @@ test.describe('student email OTP authentication', () => {
     const calls = await mockAuthApi(page, {email: STUDENTS.default.email});
     const bookingPage = new BookingPage(page);
     await bookingPage.open();
-    await bookingPage.selectFirstFriday();
+    await bookingPage.selectFirstTuesday();
 
     await expect(bookingPage.submitButton).toBeEnabled();
     await expect(page.locator('#bookingForm')).toHaveAttribute('inert', '');
@@ -42,13 +42,13 @@ test.describe('student email OTP authentication', () => {
     await mockAuthApi(page, {email: STUDENTS.default.email});
     const bookingPage = new BookingPage(page);
     await bookingPage.open();
-    await bookingPage.selectFirstFriday();
+    await bookingPage.selectFirstTuesday();
 
     await bookingPage.openVerificationFromName();
     await page.getByRole('button', {name: 'Continue browsing'}).click();
 
     await expect(bookingPage.authDialog).not.toBeVisible();
-    await expect(page.locator('#selectedSession')).toContainText('Friday');
+    await expect(page.locator('#selectedSession')).toContainText('Tuesday');
     await expect(bookingPage.formGate).toBeVisible();
     await expect(page.locator('#bookingForm')).toHaveAttribute('inert', '');
   });
@@ -58,11 +58,11 @@ test.describe('student email OTP authentication', () => {
     await seedAuthSession(page, STUDENTS.default.email);
     const bookingPage = new BookingPage(page);
     await bookingPage.open();
-    await bookingPage.selectFirstFriday();
+    await bookingPage.selectFirstTuesday();
     await expect(bookingPage.signedInPanel).toContainText(STUDENTS.default.email);
 
     await page.reload();
-    await bookingPage.selectFirstFriday();
+    await bookingPage.selectFirstTuesday();
     await expect(bookingPage.signedInPanel).toContainText(STUDENTS.default.email);
     await expect(bookingPage.bookingEmail).toHaveValue(STUDENTS.default.email);
     await expect(bookingPage.submitButton).toBeEnabled();
@@ -74,7 +74,7 @@ test.describe('student email OTP authentication', () => {
     await seedAuthSession(page, STUDENTS.default.email);
     const bookingPage = new BookingPage(page);
     await bookingPage.open();
-    await bookingPage.selectFirstFriday();
+    await bookingPage.selectFirstTuesday();
     await bookingPage.signOut();
 
     await expect(bookingPage.signedOutPanel).toBeVisible();

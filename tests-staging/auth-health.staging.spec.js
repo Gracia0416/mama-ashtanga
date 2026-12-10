@@ -13,7 +13,8 @@ test('local staging frontend is paired with healthy staging availability and ema
   expect(environment.url).toBe(`https://${STAGING_PROJECT_REF}.supabase.co`);
 
   await expect(page.locator('#bookingStatus')).toContainText('Live availability is ready');
-  await expect(page.getByRole('button', {name: /Friday/})).toBeEnabled();
+  await expect(page.getByRole('button', {name: /Tuesday/})).toBeEnabled();
+  await expect(page.getByRole('button', {name: /Thursday/})).toBeEnabled();
 
   const authSettings = await page.evaluate(async () => {
     const config = window.MAMA_AUTH_CONFIG;
