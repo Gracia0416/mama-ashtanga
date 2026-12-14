@@ -18,10 +18,23 @@ const partySize = document.getElementById('partySize');
 const preferredTimeField = document.getElementById('preferredTimeField');
 const preferredTime = document.getElementById('preferredTime');
 const bookingSubmit = document.getElementById('bookingSubmit');
+const authDialog = document.getElementById('authDialog');
+const openAuth = document.getElementById('openAuth');
+const authFormGate = document.getElementById('authFormGate');
+const bookingAccount = document.getElementById('bookingAccount');
+const signedOutPanel = document.getElementById('signedOutPanel');
+const signedInPanel = document.getElementById('signedInPanel');
+const signedInEmail = document.getElementById('signedInEmail');
+const authEmail = document.getElementById('authEmail');
+const authCode = document.getElementById('authCode');
+const authStatus = document.getElementById('authStatus');
+const otpPanel = document.getElementById('otpPanel');
+const bookingEmail = document.getElementById('email');
 
 let sessions = [];
 let selectedClass = null;
 let selectedSession = null;
+let authSession = null;
 let viewDate = new Date();
 viewDate.setDate(1);
 
@@ -68,6 +81,109 @@ function sessionTime(session) {
 function money(cents) {
   return cents == null ? 'Price to be confirmed' : `RM ${Math.round(Number(cents) / 100)}`;
 }
+
+function showAuthStatus(message, error = false) {
+  authStatus.textContent = message;
+  authStatus.className = `notice auth-message${error ? ' error' : ''}`;
+}
+
+function openAuthDialog(message = '') {
+  if (!authDialog.open) authDialog.showModal();
+  if (message) showAuthStatus(message);
+  requestAnimationFrame(() => authEmail.focus());
+}
+
+function renderAuth(session) {
+  authSession = session;
+  const email = session?.user?.email || '';
+  const dialogWasOpen = authDialog.open;
+  signedOutPanel.hidden = Boolean(email);
+  signedInPanel.hidden = !email;
+  bookingAccount.hidden = Boolean(email);
+  signedInEmail.textContent = email;
+  signedInEmail.title = email;
+  bookingEmail.value = email;
+  bookingForm.toggleAttribute('inert', !email);
+  authFormGate.hidden = Boolean(email);
+  bookingSubmit.disabled = false;
+  bookingSubmit.textContent = 'Confirm booking';
+  if (email) {
+    showAuthStatus('Email verified. You can confirm your booking.');
+    if (authDialog.open) authDialog.close();
+    if (dialogWasOpen) requestAnimationFrame(() => document.getElementById('name').focus());
+  }
+}
+
+openAuth?.addEventListener('click', () => openAuthDialog());
+authFormGate?.addEventListener('click', () => openAuthDialog('Verify your email to complete your booking details.'));
+
+authDialog?.addEventListener('click', (event) => {
+  if (event.target === authDialog) authDialog.close();
+});
+
+async function initializeAuth() {
+  showAuthStatus('Checking your sign-in…');
+  try {
+    renderAuth(await window.MamaAuth.getSession());
+    if (!authSession) showAuthStatus('Verify your email before confirming this booking.');
+  } catch {
+    renderAuth(null);
+    showAuthStatus('We could not restore your sign-in. Please request a new code.', true);
+  }
+}
+
+document.getElementById('sendOtp')?.addEventListener('click', async () => {
+  const email = authEmail.value.trim().toLowerCase();
+  if (!authEmail.reportValidity()) return;
+  const button = document.getElementById('sendOtp');
+  button.disabled = true;
+  showAuthStatus('Sending your one-time code…');
+  try {
+    await window.MamaAuth.sendOtp(email);
+    otpPanel.hidden = false;
+    authCode.focus();
+    showAuthStatus(`Code sent to ${email}. It may take a minute to arrive.`);
+  } catch (error) {
+    showAuthStatus(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+document.getElementById('verifyOtp')?.addEventListener('click', async () => {
+  const email = authEmail.value.trim().toLowerCase();
+  const code = authCode.value.trim();
+  if (!email || !code) return showAuthStatus('Enter the code from your email.', true);
+  const button = document.getElementById('verifyOtp');
+  button.disabled = true;
+  showAuthStatus('Verifying your code…');
+  try {
+    renderAuth(await window.MamaAuth.verifyOtp(email, code));
+  } catch (error) {
+    showAuthStatus(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+
+bookingSubmit?.addEventListener('click', (event) => {
+  if (!authSession?.access_token || !authSession.user?.email) {
+    event.preventDefault();
+    openAuthDialog('Verify your email before confirming this booking.');
+  }
+});
+
+document.getElementById('signOut')?.addEventListener('click', async () => {
+  showAuthStatus('Signing out…');
+  await window.MamaAuth.signOut();
+  authEmail.value = '';
+  authCode.value = '';
+  otpPanel.hidden = true;
+  renderAuth(null);
+  showAuthStatus('Signed out. Verify your email to make another booking.');
+});
+
+window.addEventListener('mama-auth-changed', (event) => renderAuth(event.detail.session));
 
 async function api(path, options = {}) {
   const response = await fetch(`${BOOKING_API_URL}${path}`, {
@@ -218,7 +334,14 @@ document.getElementById('nextMonth')?.addEventListener('click', () => {
 
 bookingForm?.addEventListener('submit', async (event) => {
   event.preventDefault();
-  if (!selectedSession || !bookingForm.reportValidity()) return;
+  if (!selectedSession) return;
+  authSession = await window.MamaAuth.getSession();
+  if (!authSession?.access_token || !authSession.user?.email) {
+    renderAuth(null);
+    openAuthDialog('Your sign-in expired. Request a new code before confirming.');
+    return;
+  }
+  if (!bookingForm.reportValidity()) return;
   bookingSubmit.disabled = true;
   bookingSubmit.textContent = 'Confirming…';
   bookingStatus.className = 'container booking-status';
@@ -227,10 +350,11 @@ bookingForm?.addEventListener('submit', async (event) => {
   try {
     const body = await api('/bookings', {
       method: 'POST',
+      headers: {Authorization: `Bearer ${authSession.access_token}`},
       body: JSON.stringify({
         sessionId: selectedSession.session_id,
         name: document.getElementById('name').value.trim(),
-        email: document.getElementById('email').value.trim(),
+        email: authSession.user.email,
         phone: document.getElementById('phone').value.trim(),
         partySize: Number(partySize.value),
         paymentMethod: bookingForm.elements.paymentMethod.value,
@@ -251,7 +375,7 @@ bookingForm?.addEventListener('submit', async (event) => {
       <p>${escapeHtml(prettyDate(body.booking.starts_at))} · ${escapeHtml(sessionTime(body.booking))}</p>
       <div class="management-box"><strong>Save your private management link</strong><p>You need this link to view or cancel your booking. Email delivery is coming later.</p><a href="${escapeHtml(managementUrl.href)}">Manage my booking</a></div>
       <div class="confirmation-actions"><a class="btn" href="${escapeHtml(body.whatsappUrl)}" target="_blank" rel="noopener">Tell Wirni on WhatsApp</a><a class="btn btn-light" href="${escapeHtml(managementUrl.href)}">View booking</a></div>`;
-    bookingStatus.textContent = 'Booking successfully recorded in the development database.';
+    bookingStatus.textContent = 'Booking successfully recorded.';
     bookingStatus.classList.add('success');
     confirmationPanel.scrollIntoView({behavior: 'smooth', block: 'start'});
     await loadSessions();
@@ -266,6 +390,7 @@ bookingForm?.addEventListener('submit', async (event) => {
 });
 
 const managementToken = new URLSearchParams(window.location.search).get('token');
+initializeAuth();
 if (managementToken) {
   const target = new URL('my-bookings.html', window.location.href);
   target.hash = `booking=${managementToken}`;
